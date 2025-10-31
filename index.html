@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Graduation Card — From N</title>
+  <style>
+    :root{
+      --bg: #f8fafc;
+      --env-pink: #ffd6e8;
+      --env-pink-dark: #ffb6d2;
+      --paper: #fffefc;
+      --text: #242424;
+      --accent: #ff6fa3;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%; margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:linear-gradient(180deg,var(--bg),#fbf7fb);
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scene{ width:360px; max-width:94vw; position:relative; }
+
+    /* envelope */
+    .envelope{
+      position:relative; width:100%; height:240px;
+      perspective:900px; margin:0 auto;
+      z-index:1; cursor:pointer;
+      -webkit-transform: translateZ(0); /* iOS: forcing own layer */
+    }
+    .env-body{
+      position:absolute; inset:0;
+      background:linear-gradient(180deg,var(--env-pink),var(--env-pink-dark));
+      border-radius:12px; box-shadow:0 14px 30px rgba(20,20,20,0.08);
+      transform-origin:center; transition:transform .6s cubic-bezier(.2,.9,.25,1);
+      pointer-events:none;
+    }
+    .env-flap{
+      position:absolute; left:50%; top:0; transform:translateX(-50%);
+      width:100%; height:62%;
+      background:linear-gradient(180deg,var(--env-pink-dark),var(--env-pink));
+      clip-path:polygon(0 0,100% 0,50% 84%);
+      border-radius:12px 12px 0 0; transform-origin:top center;
+      transition:transform .6s cubic-bezier(.2,.9,.25,1);
+      box-shadow:0 10px 22px rgba(0,0,0,0.08);
+      pointer-events:none;
+    }
+
+    .stamp{
+      position:absolute; right:16px; top:18px; width:62px; height:62px;
+      border-radius:8px; background:#fff7fb; display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:var(--accent);
+      box-shadow:0 6px 12px rgba(0,0,0,0.06);
+      border:2px dashed rgba(255,111,163,0.18);
+      pointer-events:none;
+    }
+    .stamp .heart{ font-size:20px; transform:translateY(-2px) }
+
+    /* card */
+    .card{
+      position:absolute; left:6%; top:18%; width:88%; height:76%;
+      background:var(--paper); border-radius:8px;
+      box-shadow:0 12px 24px rgba(20,20,20,0.08);
+      transform-origin:center; transform:translateY(10px) scale(.98);
+      opacity:0; transition:all .6s ease; overflow:hidden;
+      pointer-events:none;
+    }
+    .card.open{ transform:translateY(-6px) scale(1); opacity:1 }
+
+    .paper-inner{ padding:22px 18px; color:var(--text); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center }
+    .headline{ font-size:20px; font-weight:700; color:var(--accent); margin-bottom:8px }
+    .message{ font-size:16px; font-weight:600; color:#333 }
+    .sign{ margin-top:14px; font-weight:700; color:#4a5568 }
+
+    /* hearts */
+    .hearts-wrapper{ pointer-events:none; position:absolute; inset:0; overflow:hidden }
+    .heart{ position:absolute; bottom:36%; left:50%; transform:translateX(-50%) translateY(0) scale(.8); opacity:0 }
+    .heart:after{ content:'❤'; display:block; font-size:18px; color:#ff6fa3 }
+
+    @keyframes floatUp1{0%{transform:translate(-50%,0) scale(.8);opacity:0}10%{opacity:1}100%{transform:translate(-150%,-260px) scale(1.2);opacity:0}}
+    @keyframes floatUp2{0%{transform:translate(-50%,0) scale(.9);opacity:0}8%{opacity:1}100%{transform:translate(-40%,-300px) scale(1.05);opacity:0}}
+    @keyframes floatUp3{0%{transform:translate(-50%,0) scale(.7);opacity:0}12%{opacity:1}100%{transform:translate(40%,-280px) scale(1.1);opacity:0}}
+
+    .hearts-wrapper.active .heart.h1{animation:floatUp1 2200ms ease-out forwards}
+    .hearts-wrapper.active .heart.h2{animation:floatUp2 2400ms 150ms ease-out forwards}
+    .hearts-wrapper.active .heart.h3{animation:floatUp3 2600ms 300ms ease-out forwards}
+    .hearts-wrapper.active .heart.h4{animation:floatUp1 2300ms 450ms ease-out forwards}
+    .hearts-wrapper.active .heart.h5{animation:floatUp2 2500ms 600ms ease-out forwards}
+
+    .envelope.closed .env-flap{ transform:translateX(-50%) rotateX(0deg) }
+    .envelope.open   .env-flap{ transform:translateX(-50%) rotateX(-180deg) }
+    .envelope.open   .env-body{ transform:translateY(-8px) }
+
+    /* buttons */
+    .actions{
+      display:flex; gap:8px; justify-content:center; margin-top:16px;
+      position:relative; z-index:999; pointer-events:auto;
+      -webkit-transform: translateZ(0); /* iOS: isolated layer above 3D stuff */
+    }
+    .btn{
+      background:#fff; padding:10px 14px; border-radius:10px;
+      border:1px solid rgba(0,0,0,0.08); font-weight:700; cursor:pointer;
+      touch-action:manipulation; -webkit-user-select:none; user-select:none;
+      position:relative; z-index:1000;
+    }
+    .hint{ font-size:13px; color:#6b7280; text-align:center; margin-top:10px }
+
+    @media (max-width:420px){ .envelope{height:210px} }
+
+    /* extra iOS guard: give the buttons a higher stacking context when WebKit is detected */
+    @supports (-webkit-touch-callout: none) {
+      .actions, .btn { transform: translateZ(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="envelope closed" id="envelope" aria-label="Envelope">
+      <div class="env-body" aria-hidden="true"></div>
+      <div class="env-flap" aria-hidden="true"></div>
+
+      <div class="stamp" aria-hidden="true"><span class="heart">❤</span></div>
+
+      <div class="card" id="card" role="article">
+        <div class="paper-inner">
+          <div class="headline">Happy Graduation!</div>
+          <div class="message">Keep going, I'm proud of you</div>
+          <div class="sign">— N</div>
+        </div>
+      </div>
+
+      <div class="hearts-wrapper" id="hearts">
+        <div class="heart h1"></div>
+        <div class="heart h2"></div>
+        <div class="heart h3"></div>
+        <div class="heart h4"></div>
+        <div class="heart h5"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="openBtn" type="button">Open Envelope</button>
+      <button class="btn" id="resetBtn" type="button">Close</button>
+    </div>
+    <div class="hint">Click "Open Envelope" or tap the envelope to open. Hearts will fly out.</div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const card = document.getElementById('card');
+    const hearts = document.getElementById('hearts');
+    const openBtn = document.getElementById('openBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function openEnvelope(){
+      envelope.classList.remove('closed');
+      envelope.classList.add('open');
+      setTimeout(()=>card.classList.add('open'),220);
+      hearts.classList.remove('active');
+      void hearts.offsetWidth;
+      hearts.classList.add('active');
+    }
+    function closeEnvelope(){
+      card.classList.remove('open');
+      hearts.classList.remove('active');
+      setTimeout(()=>{
+        envelope.classList.remove('open');
+        envelope.classList.add('closed');
+      },260);
+    }
+
+    // robust tap helper for iOS: use pointer events with a touch fallback
+    function bindTap(el, handler){
+      // Prefer pointer events
+      if (window.PointerEvent){
+        el.addEventListener('pointerup', (e)=>{ e.preventDefault(); handler(); });
+      } else {
+        // Fallback for very old iOS
+        el.addEventListener('touchstart', (e)=>{ e.preventDefault(); handler(); }, {passive:false});
+        el.addEventListener('click', (e)=>{ e.preventDefault(); handler(); });
+      }
+    }
+
+    bindTap(openBtn, openEnvelope);
+    bindTap(resetBtn, closeEnvelope);
+
+    // Envelope can still be toggled by tappingnya
+    if (window.PointerEvent){
+      envelope.addEventListener('pointerup', ()=>{
+        if (envelope.classList.contains('open')) closeEnvelope(); else openEnvelope();
+      });
+    } else {
+      envelope.addEventListener('touchstart', (e)=>{ e.preventDefault();
+        if (envelope.classList.contains('open')) closeEnvelope(); else openEnvelope();
+      }, {passive:false});
+      envelope.addEventListener('click', ()=>{
+        if (envelope.classList.contains('open')) closeEnvelope(); else openEnvelope();
+      });
+    }
+
+    // keyboard fallback (desktop)
+    openBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter') openEnvelope(); });
+    resetBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter') closeEnvelope(); });
+  </script>
+</body>
+</html>
